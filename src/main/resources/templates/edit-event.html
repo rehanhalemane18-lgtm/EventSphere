@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Event | EventSphere</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #20243a;
+            padding: 35px 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+        }
+
+        .heading {
+            margin-bottom: 28px;
+        }
+
+        .heading h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #777;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce0eb;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #6755dc;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #c62828;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .cancel {
+            background: #edf0f7;
+            color: #444;
+        }
+
+        .save {
+            background: #6755dc;
+            color: white;
+        }
+
+        .save:hover {
+            background: #5140bd;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .container {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Edit Event ✏️</h1>
+        <p>Update the event information below.</p>
+    </div>
+
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <form th:action="@{/admin/events/{id}/edit(id=${event.eventId})}"
+          th:object="${event}" method="post">
+
+        <div class="form-grid">
+
+            <div class="form-group full-width">
+                <label>Event Name</label>
+                <input type="text" th:field="*{eventName}" required maxlength="150">
+            </div>
+
+            <div class="form-group full-width">
+                <label>Description</label>
+                <textarea th:field="*{description}"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Category</label>
+                <select th:field="*{categoryId}" required>
+                    <option value="1">Technical</option>
+                    <option value="2">Cultural</option>
+                    <option value="3">Sports</option>
+                    <option value="4">Workshop</option>
+                    <option value="5">Seminar</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Venue</label>
+                <input type="text" th:field="*{venue}" required maxlength="150">
+            </div>
+
+            <div class="form-group">
+                <label>Event Date</label>
+                <input type="date" th:field="*{eventDate}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Total Seats</label>
+                <input type="number" th:field="*{totalSeats}" min="1" required>
+            </div>
+
+            <div class="form-group">
+                <label>Start Time</label>
+                <input type="time" th:field="*{startTime}" required>
+            </div>
+
+            <div class="form-group">
+                <label>End Time</label>
+                <input type="time" th:field="*{endTime}" required>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <a th:href="@{/admin/events}" class="btn cancel">Cancel</a>
+            <button type="submit" class="btn save">Save Changes</button>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

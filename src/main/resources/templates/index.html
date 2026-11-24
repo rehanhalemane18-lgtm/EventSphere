@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSphere | College Events</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .category-card {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .category-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+        }
+
+        .category-card.selected {
+            outline: 2px solid #6c63ff;
+            outline-offset: 3px;
+        }
+
+        .all-events-button {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 12px 25px;
+            border-radius: 8px;
+            background: #6c63ff;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .all-events-button:hover {
+            background: #5148db;
+        }
+
+        .no-events {
+            text-align: center;
+            padding: 30px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Event<span>Sphere.</span></a>
+
+    <nav>
+        <a href="/" class="active">Home</a>
+        <a href="/#events">Explore Events</a>
+        <a href="/#categories">Categories</a>
+        <a href="/#about">About</a>
+    </nav>
+
+    <div class="nav-buttons">
+        <a href="/login" class="login-btn">Login</a>
+        <a href="/register" class="register-btn">Get Started</a>
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="tag">YOUR CAMPUS, YOUR MOMENTS</span>
+
+            <h1>Discover. Connect.<br>
+                <span>Experience More.</span>
+            </h1>
+
+            <p>
+                Explore exciting college events, discover new interests,
+                connect with students and make unforgettable memories.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#events" class="primary-btn">Explore Events →</a>
+                <a href="#about" class="secondary-btn">Learn More</a>
+            </div>
+
+            <div class="hero-note">
+                ✨ One campus. Endless experiences.
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="visual-card">
+                <div class="visual-icon">🎓</div>
+                <h3>Make Every Moment Count</h3>
+                <p>Your next college experience starts here.</p>
+                <div class="visual-decoration">✦</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="categories section" id="categories">
+
+        <div class="section-heading">
+            <span class="tag">FIND YOUR INTEREST</span>
+            <h2>Explore Categories</h2>
+            <p>Something exciting for every student.</p>
+
+            <a href="/#events" class="all-events-button">
+                🌟 All Events
+            </a>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="/?categoryId=1#events"
+               class="category-card"
+               th:classappend="${selectedCategoryId == 1} ? ' selected' : ''">
+                <span>💻</span>
+                <h3>Technical</h3>
+                <p>Hackathons, coding and technology.</p>
+            </a>
+
+            <a href="/?categoryId=2#events"
+               class="category-card"
+               th:classappend="${selectedCategoryId == 2} ? ' selected' : ''">
+                <span>🎭</span>
+                <h3>Cultural</h3>
+                <p>Music, dance and celebrations.</p>
+            </a>
+
+            <a href="/?categoryId=3#events"
+               class="category-card"
+               th:classappend="${selectedCategoryId == 3} ? ' selected' : ''">
+                <span>⚽</span>
+                <h3>Sports</h3>
+                <p>Competitions and sporting events.</p>
+            </a>
+
+            <a href="/?categoryId=4#events"
+               class="category-card"
+               th:classappend="${selectedCategoryId == 4} ? ' selected' : ''">
+                <span>🛠️</span>
+                <h3>Workshops</h3>
+                <p>Learn skills and explore ideas.</p>
+            </a>
+
+            <a href="/?categoryId=5#events"
+               class="category-card"
+               th:classappend="${selectedCategoryId == 5} ? ' selected' : ''">
+                <span>🎤</span>
+                <h3>Seminars</h3>
+                <p>Knowledge, speakers and insights.</p>
+            </a>
+
+        </div>
+    </section>
+
+    <section class="events section" id="events">
+
+        <div class="section-heading">
+            <span class="tag">DON'T MISS OUT</span>
+            <h2>Upcoming Events</h2>
+            <p>Discover what's happening on your campus.</p>
+        </div>
+
+        <div class="event-grid">
+
+            <div class="event-card" th:each="event : ${events}">
+
+                <div class="event-image technical">
+                    <span>🎉</span>
+                    <small>CAMPUS EVENT</small>
+                </div>
+
+                <div class="event-info">
+
+                    <span class="event-date"
+                          th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy')}">
+                        10 DEC 2026
+                    </span>
+
+                    <h3 th:text="${event.eventName}">Event Name</h3>
+
+                    <p>
+                        📍 <span th:text="${event.venue}">Event Venue</span>
+                    </p>
+
+                    <p>
+                        🕒 <span th:text="${event.startTime}">09:00</span>
+                        -
+                        <span th:text="${event.endTime}">16:00</span>
+                    </p>
+
+                    <p>
+                        🎟️ <span th:text="${event.availableSeats}">100</span>
+                        seats available
+                    </p>
+
+                    <a th:href="@{/events/{id}(id=${event.eventId})}">
+                        Explore Event →
+                    </a>
+                </div>
+            </div>
+
+            <div class="no-events" th:if="${#lists.isEmpty(events)}">
+                <h3>No Upcoming Events Found</h3>
+                <p>There are currently no upcoming events in this category.</p>
+                <a href="/" class="all-events-button">View All Events →</a>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <h2>Your Campus Journey Starts Here.</h2>
+        <p>Join EventSphere and never miss an exciting college experience.</p>
+        <a href="/register" class="primary-btn">Join EventSphere →</a>
+    </section>
+
+</main>
+
+<footer>
+    <a href="/" class="logo">Event<span>Sphere.</span></a>
+    <p>Connecting students through experiences. © 2026 EventSphere.</p>
+</footer>
+
+</body>
+</html>

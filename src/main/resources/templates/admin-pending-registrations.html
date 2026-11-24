@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pending Registrations | EventSphere</title>
+
+    <link rel="stylesheet" th:href="@{/css/admin-approval.css}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <div class="top-bar">
+        <div class="brand">EventSphere</div>
+
+        <a class="back-link"
+           th:href="@{/admin/dashboard}">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <div class="page-heading">
+        <h1>Pending Registrations</h1>
+        <p>Review and manage student event registration requests.</p>
+    </div>
+
+    <div th:if="${successMessage}"
+         class="alert success-message"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="alert error-message"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="summary-card">
+        <span>Registrations Awaiting Approval</span>
+        <h2 th:text="${#lists.size(pendingRegistrations)}">0</h2>
+    </div>
+
+    <div class="table-container">
+
+        <div th:if="${#lists.isEmpty(pendingRegistrations)}"
+             class="empty-state">
+
+            <h2>All Caught Up!</h2>
+            <p>There are currently no pending registrations.</p>
+
+        </div>
+
+        <table th:unless="${#lists.isEmpty(pendingRegistrations)}">
+
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Event</th>
+                    <th>Registration Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="registration : ${pendingRegistrations}">
+
+                    <td th:text="${registration.user.name}">
+                        Student Name
+                    </td>
+
+                    <td th:text="${registration.event.eventName}">
+                        Event Name
+                    </td>
+
+                    <td th:text="${#temporals.format(registration.registrationDate, 'dd MMM yyyy, hh:mm a')}">
+                        Registration Date
+                    </td>
+
+                    <td>
+                        <span class="status"
+                              th:text="${registration.status}">
+                            PENDING
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="actions">
+
+                            <form method="post"
+                                  th:action="@{/admin/registrations/{id}/approve(id=${registration.registrationId})}">
+
+                                <button type="submit"
+                                        class="btn approve-btn">
+                                    Approve
+                                </button>
+
+                            </form>
+
+                            <form method="post"
+                                  th:action="@{/admin/registrations/{id}/reject(id=${registration.registrationId})}">
+
+                                <button type="submit"
+                                        class="btn reject-btn">
+                                    Reject
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

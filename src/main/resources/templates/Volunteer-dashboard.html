@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Dashboard | EventSphere</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f5fb;
+            color: #292344;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(120deg, #30215f, #8054c7);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 { margin-top: 0; }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .action-button {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            border: 1px solid white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .scan-button {
+            background: white;
+            color: #50318b;
+        }
+
+        .event-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .event-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.05);
+        }
+
+        .event-card h3 { color: #6840b5; }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 15px; }
+            .header { padding: 22px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header class="header">
+        <h1>
+            Welcome,
+            <span th:text="${volunteerName}">Volunteer</span>!
+        </h1>
+
+        <p>Your assigned college events are listed below.</p>
+
+        <div class="header-actions">
+            <a class="action-button scan-button"
+               th:href="@{/volunteer/scanner}">
+                📷 Scan QR Ticket
+            </a>
+
+            <a class="action-button" th:href="@{/logout}">
+                Logout
+            </a>
+        </div>
+    </header>
+
+    <h2>My Assigned Events</h2>
+
+    <div class="event-grid"
+         th:if="${not #lists.isEmpty(assignedEvents)}">
+
+        <article class="event-card"
+                 th:each="assignment : ${assignedEvents}">
+
+            <h3 th:text="${assignment.event.eventName}">
+                Event Name
+            </h3>
+
+            <p>
+                <strong>Date:</strong>
+                <span th:text="${assignment.event.eventDate}"></span>
+            </p>
+
+            <p>
+                <strong>Time:</strong>
+                <span th:text="${assignment.event.startTime}"></span>
+                –
+                <span th:text="${assignment.event.endTime}"></span>
+            </p>
+
+            <p>
+                <strong>Venue:</strong>
+                <span th:text="${assignment.event.venue}"></span>
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                <span th:text="${assignment.event.status}"></span>
+            </p>
+
+        </article>
+    </div>
+
+    <div class="empty"
+         th:if="${#lists.isEmpty(assignedEvents)}">
+
+        <h3>No Events Assigned Yet</h3>
+        <p>Please contact your administrator to receive an event assignment.</p>
+
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Event | EventSphere</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f5fb;
+            color: #25243a;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header a {
+            color: #7046c5;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .header h1 {
+            margin-top: 20px;
+            font-size: 29px;
+        }
+
+        .header p {
+            margin-top: 8px;
+            color: #77758b;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,.05);
+        }
+
+        .form-section {
+            margin-bottom: 27px;
+        }
+
+        .form-section h2 {
+            font-size: 17px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .field {
+            margin-bottom: 17px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #39374e;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dedee8;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #7046c5;
+            box-shadow: 0 0 0 3px rgba(112,70,197,.10);
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .help-text {
+            color: #77758b;
+            font-size: 12px;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #b42318;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .cancel {
+            padding: 13px 22px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            text-decoration: none;
+            color: #555;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 13px 24px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(90deg,#5935ad,#9345ad);
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: .92;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .form-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <a th:href="@{/admin/events}">← Back to Manage Events</a>
+        <h1>Create New Event 🎉</h1>
+        <p>Enter the details below to publish a college event.</p>
+    </header>
+
+    <div class="form-card">
+
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+
+        <form th:action="@{/admin/events/add}"
+              th:object="${event}"
+              method="post">
+
+            <section class="form-section">
+
+                <h2>📝 Basic Event Information</h2>
+
+                <div class="form-grid">
+
+                    <div class="field full">
+                        <label for="eventName">Event Name *</label>
+                        <input type="text"
+                               id="eventName"
+                               th:field="*{eventName}"
+                               placeholder="Enter event name"
+                               maxlength="150"
+                               required>
+                    </div>
+
+                    <div class="field full">
+                        <label for="description">Event Description</label>
+                        <textarea id="description"
+                                  th:field="*{description}"
+                                  placeholder="Describe your event..."></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="categoryId">Event Category *</label>
+                        <select id="categoryId"
+                                th:field="*{categoryId}"
+                                required>
+                            <option value="">Select Category</option>
+                            <option value="1">Technical</option>
+                            <option value="2">Cultural</option>
+                            <option value="3">Sports</option>
+                            <option value="4">Workshop</option>
+                            <option value="5">Seminar</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="venue">Event Venue *</label>
+                        <input type="text"
+                               id="venue"
+                               th:field="*{venue}"
+                               placeholder="Enter event venue"
+                               maxlength="150"
+                               required>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="form-section">
+
+                <h2>📅 Date and Time</h2>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label for="eventDate">Event Date *</label>
+                        <input type="date"
+                               id="eventDate"
+                               th:field="*{eventDate}"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label for="totalSeats">Total Seats *</label>
+                        <input type="number"
+                               id="totalSeats"
+                               th:field="*{totalSeats}"
+                               min="1"
+                               placeholder="Example: 200"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label for="startTime">Start Time *</label>
+                        <input type="time"
+                               id="startTime"
+                               th:field="*{startTime}"
+                               required>
+                    </div>
+
+                    <div class="field">
+                        <label for="endTime">End Time *</label>
+                        <input type="time"
+                               id="endTime"
+                               th:field="*{endTime}"
+                               required>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="form-section">
+
+                <h2>🎟️ Registration Settings</h2>
+
+                <div class="field full">
+                    <label for="registrationMode">Registration Mode *</label>
+
+                    <select id="registrationMode"
+                            th:field="*{registrationMode}"
+                            required>
+
+                        <option value="OPEN">
+                            Open Registration
+                        </option>
+
+                        <option value="APPROVAL_REQUIRED">
+                            Approval Required
+                        </option>
+
+                    </select>
+
+                    <p class="help-text">
+                        Open Registration: Students receive automatic
+                        confirmation when seats are available.
+                        <br><br>
+                        Approval Required: Student registrations must
+                        be reviewed and approved by the Admin.
+                    </p>
+                </div>
+
+            </section>
+
+            <div class="actions">
+                <a class="cancel" th:href="@{/admin/events}">
+                    Cancel
+                </a>
+
+                <button type="submit">
+                    Create Event
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

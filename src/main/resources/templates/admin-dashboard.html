@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | EventSphere</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f5fb;
+            color: #25243a;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 245px;
+            height: 100vh;
+            padding: 28px 18px;
+            background: #211b46;
+            color: white;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 45px;
+            padding-left: 10px;
+        }
+
+        .menu-title {
+            color: #a9a3cb;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin: 25px 10px 12px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 13px 12px;
+            margin: 5px 0;
+            border-radius: 9px;
+            color: #dedaf0;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #5543a0;
+            color: white;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 32px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .topbar p {
+            color: #77758b;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .admin-profile {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-weight: bold;
+            box-shadow: 0 3px 15px rgba(0,0,0,.04);
+        }
+
+        .welcome {
+            padding: 28px;
+            border-radius: 16px;
+            color: white;
+            background: linear-gradient(110deg, #5637aa, #9a4ca7);
+            margin-bottom: 28px;
+        }
+
+        .welcome h2 {
+            font-size: 23px;
+            margin-bottom: 9px;
+        }
+
+        .welcome p {
+            color: #eee7ff;
+            font-size: 14px;
+        }
+
+        .section-heading {
+            font-size: 19px;
+            margin-bottom: 17px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.04);
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            font-size: 21px;
+            margin-bottom: 16px;
+        }
+
+        .purple { background: #eee8ff; }
+        .pink { background: #ffe8f1; }
+        .blue { background: #e5f0ff; }
+        .green { background: #e2f8eb; }
+
+        .stat-card h3 {
+            font-size: 27px;
+            margin-bottom: 6px;
+        }
+
+        .stat-card p {
+            color: #858398;
+            font-size: 13px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: #25243a;
+            box-shadow: 0 3px 15px rgba(0,0,0,.04);
+            transition: .2s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 22px rgba(0,0,0,.08);
+        }
+
+        .action-card .icon {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .action-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .action-card p {
+            font-size: 13px;
+            color: #858398;
+            line-height: 1.5;
+        }
+
+        .note {
+            margin-top: 28px;
+            padding: 17px;
+            background: #fff8e8;
+            border-radius: 10px;
+            color: #86621b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1000px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .quick-actions { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+
+            .brand { margin-bottom: 20px; }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .stats,
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">✦ EventSphere</div>
+
+    <div class="menu-title">ADMIN MENU</div>
+
+    <nav class="menu">
+        <a href="/admin/dashboard" class="active">📊 Dashboard</a>
+        <a href="/admin/events">🎉 Manage Events</a>
+        <a href="/admin/users">👥 Manage Users</a>
+        <a href="/admin/registrations">📝 Registrations</a>
+        <a href="/admin/volunteers">🤝 Volunteers</a>
+        <a href="/admin/attendance">📋 Attendance</a>
+        <a href="/admin/reports">📈 Reports</a>
+    </nav>
+
+    <div class="menu-title">ACCOUNT</div>
+
+    <nav class="menu">
+        <a href="/">🏠 Main Website</a>
+        <a href="/logout">🚪 Logout</a>
+    </nav>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Manage your college events from one place.</p>
+        </div>
+
+        <div class="admin-profile">
+            👤 <span th:text="${session.userName}">Administrator</span>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <h2>Welcome to EventSphere Admin! 👋</h2>
+        <p>
+            Your central control panel for managing events,
+            students, volunteers and campus activities.
+        </p>
+    </section>
+
+    <h2 class="section-heading">Platform Overview</h2>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-icon purple">🎉</div>
+            <h3 th:text="${totalEvents}">0</h3>
+            <p>Total Events</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon pink">👥</div>
+            <h3 th:text="${totalStudents}">0</h3>
+            <p>Registered Students</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon blue">📝</div>
+            <h3 th:text="${totalRegistrations}">0</h3>
+            <p>Event Registrations</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">🤝</div>
+            <h3 th:text="${totalVolunteers}">0</h3>
+            <p>Active Volunteers</p>
+        </div>
+
+    </section>
+
+    <h2 class="section-heading">Quick Management</h2>
+
+    <section class="quick-actions">
+
+        <a href="/admin/events" class="action-card">
+            <div class="icon">🎉</div>
+            <h3>Manage Events</h3>
+            <p>Create, update and organize college events.</p>
+        </a>
+
+        <a href="/admin/users" class="action-card">
+            <div class="icon">👥</div>
+            <h3>Manage Users</h3>
+            <p>View student accounts and manage user roles.</p>
+        </a>
+
+        <a href="/admin/registrations" class="action-card">
+            <div class="icon">📝</div>
+            <h3>Registrations</h3>
+            <p>Review and manage event registration requests.</p>
+        </a>
+
+        <a href="/admin/volunteers" class="action-card">
+            <div class="icon">🤝</div>
+            <h3>Manage Volunteers</h3>
+            <p>Assign volunteers to college events.</p>
+        </a>
+
+        <a href="/admin/attendance" class="action-card">
+            <div class="icon">📋</div>
+            <h3>Attendance</h3>
+            <p>Monitor event attendance and ticket scans.</p>
+        </a>
+
+        <a href="/admin/reports" class="action-card">
+            <div class="icon">📈</div>
+            <h3>Reports</h3>
+            <p>Review event performance and participation.</p>
+        </a>
+
+    </section>
+
+    <div class="note">
+        💡 Dashboard statistics are connected to your MySQL database.
+    </div>
+
+</main>
+
+</body>
+</html>

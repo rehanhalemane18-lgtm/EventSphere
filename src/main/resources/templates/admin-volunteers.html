@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Management | EventSphere</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f5fb;
+            color: #292344;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        h1 { color: #292344; }
+
+        .subtitle { color: #777; }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            box-shadow: 0 4px 18px rgba(0,0,0,.05);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        label { font-weight: bold; }
+
+        button, .back {
+            display: inline-block;
+            background: #6840b5;
+            color: white;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+
+        .danger { background: #d64545; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        th { background: #f6f2ff; }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            background: #e8f7ed;
+            color: #18713a;
+            margin-top: 15px;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #b42318;
+        }
+
+        @media(max-width: 650px) {
+            body { padding: 15px; }
+            .table-wrap { overflow-x: auto; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a class="back" th:href="@{/admin/dashboard}">← Admin Dashboard</a>
+
+    <h1>Volunteer Management</h1>
+    <p class="subtitle">Create volunteers and manage event assignments.</p>
+
+    <div class="message" th:if="${param.created}">
+        Volunteer account created successfully.
+    </div>
+
+    <div class="message" th:if="${param.assigned}">
+        Volunteer assigned successfully.
+    </div>
+
+    <div class="message" th:if="${param.removed}">
+        Assignment removed successfully.
+    </div>
+
+    <div class="message error" th:if="${error}" th:text="${error}"></div>
+
+    <div class="message error" th:if="${param.error}"
+         th:text="${param.error}"></div>
+
+    <section class="card">
+        <h2>Create Volunteer Account</h2>
+
+        <form th:action="@{/admin/volunteers/create}" method="post">
+
+            <div class="form-grid">
+                <div>
+                    <label>Volunteer Name</label>
+                    <input type="text" name="name"
+                           placeholder="Enter full name" required>
+                </div>
+
+                <div>
+                    <label>Email Address</label>
+                    <input type="email" name="email"
+                           placeholder="Enter email" required>
+                </div>
+
+                <div>
+                    <label>Password</label>
+                    <input type="password" name="password"
+                           minlength="6" placeholder="Minimum 6 characters"
+                           required>
+                </div>
+            </div>
+
+            <button type="submit">Create Volunteer</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Assign Volunteer to Event</h2>
+
+        <form th:action="@{/admin/volunteers/assign}" method="post">
+
+            <div class="form-grid">
+                <div>
+                    <label>Select Volunteer</label>
+                    <select name="volunteerId" required>
+                        <option value="">Choose Volunteer</option>
+                        <option th:each="volunteer : ${volunteers}"
+                                th:value="${volunteer.userId}"
+                                th:text="${volunteer.name + ' (' + volunteer.email + ')'}">
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Select Event</label>
+                    <select name="eventId" required>
+                        <option value="">Choose Event</option>
+                        <option th:each="event : ${events}"
+                                th:value="${event.eventId}"
+                                th:text="${event.eventName}">
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit">Assign Volunteer</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>All Volunteers</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="volunteer : ${volunteers}">
+                    <td th:text="${volunteer.userId}"></td>
+                    <td th:text="${volunteer.name}"></td>
+                    <td th:text="${volunteer.email}"></td>
+                    <td>VOLUNTEER</td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(volunteers)}">
+                    <td colspan="4">No volunteers created yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Event Assignments</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Volunteer</th>
+                    <th>Email</th>
+                    <th>Event</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="assignment : ${assignments}">
+                    <td th:text="${assignment.volunteer.name}"></td>
+                    <td th:text="${assignment.volunteer.email}"></td>
+                    <td th:text="${assignment.event.eventName}"></td>
+                    <td>
+                        <form th:action="@{/admin/volunteers/remove}"
+                              method="post">
+                            <input type="hidden" name="volunteerId"
+                                   th:value="${assignment.volunteer.userId}">
+                            <input type="hidden" name="eventId"
+                                   th:value="${assignment.event.eventId}">
+                            <button class="danger" type="submit">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(assignments)}">
+                    <td colspan="4">No event assignments yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+</body>
+</html>

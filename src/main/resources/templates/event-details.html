@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Details | EventSphere</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .details-container {
+            max-width: 850px;
+            margin: 65px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+        }
+
+        .details-container h1 {
+            margin: 15px 0;
+            font-size: 34px;
+        }
+
+        .details-description {
+            line-height: 1.8;
+            margin: 25px 0;
+            color: #555;
+        }
+
+        .details-item {
+            padding: 15px;
+            margin: 12px 0;
+            background: #f7f7ff;
+            border-radius: 10px;
+        }
+
+        .details-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 8px;
+            background: #eee;
+            color: #333;
+            text-decoration: none;
+        }
+
+        .register-link {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 8px;
+            background: #6c63ff;
+            color: white;
+            text-decoration: none;
+        }
+
+        .register-link:hover {
+            background: #5148db;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Event<span>Sphere.</span></a>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/#events">Explore Events</a>
+        <a href="/#categories">Categories</a>
+    </nav>
+
+    <div class="nav-buttons">
+        <a href="/login" class="login-btn">Login</a>
+        <a href="/register" class="register-btn">Get Started</a>
+    </div>
+</header>
+
+<main>
+
+    <div class="details-container">
+
+        <span class="tag">EVENT DETAILS</span>
+
+        <h1 th:text="${event.eventName}">Event Name</h1>
+
+        <div class="details-item">
+            📅 <strong>Date:</strong>
+            <span th:text="${#temporals.format(event.eventDate, 'dd MMMM yyyy')}"></span>
+        </div>
+
+        <div class="details-item">
+            🕒 <strong>Time:</strong>
+            <span th:text="${event.startTime}"></span>
+            -
+            <span th:text="${event.endTime}"></span>
+        </div>
+
+        <div class="details-item">
+            📍 <strong>Venue:</strong>
+            <span th:text="${event.venue}"></span>
+        </div>
+
+        <div class="details-item">
+            🎟️ <strong>Available Seats:</strong>
+            <span th:text="${event.availableSeats}"></span>
+        </div>
+
+        <div class="details-item">
+            👥 <strong>Total Seats:</strong>
+            <span th:text="${event.totalSeats}"></span>
+        </div>
+
+        <div class="details-description">
+            <h3>About This Event</h3>
+
+            <p th:if="${event.description != null and !#strings.isEmpty(event.description)}"
+               th:text="${event.description}"></p>
+
+            <p th:if="${event.description == null or #strings.isEmpty(event.description)}">
+                More information about this event will be announced soon.
+            </p>
+        </div>
+
+        <div class="details-actions">
+            <a href="/register" class="register-link">
+                Register Now →
+            </a>
+
+            <a href="/" class="back-link">
+                ← Back to Events
+            </a>
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

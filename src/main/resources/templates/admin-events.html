@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Events | EventSphere</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f5fb;
+            color: #25243a;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 245px;
+            height: 100vh;
+            background: #211b46;
+            color: white;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 45px;
+            padding-left: 10px;
+        }
+
+        .menu-title {
+            color: #a9a3cb;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin: 25px 10px 12px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 13px 12px;
+            margin: 5px 0;
+            border-radius: 9px;
+            color: #dedaf0;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #5543a0;
+            color: white;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 32px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .topbar p {
+            color: #77758b;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .profile {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .heading-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            gap: 15px;
+        }
+
+        .heading-row h2 {
+            font-size: 20px;
+        }
+
+        .add-button {
+            background: linear-gradient(90deg, #5935ad, #9345ad);
+            color: white;
+            padding: 13px 20px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .event-count {
+            background: white;
+            padding: 18px 22px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            color: #66647b;
+            box-shadow: 0 3px 15px rgba(0,0,0,.04);
+        }
+
+        .event-count strong {
+            color: #6540b5;
+            font-size: 23px;
+            margin-right: 8px;
+        }
+
+        .event-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,.04);
+        }
+
+        .event-banner {
+            padding: 23px;
+            color: white;
+            min-height: 105px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .technical { background: linear-gradient(120deg, #6542bd, #9771df); }
+        .cultural { background: linear-gradient(120deg, #d94887, #f28bb5); }
+        .sports { background: linear-gradient(120deg, #209b62, #69c58e); }
+        .workshop { background: linear-gradient(120deg, #d47a23, #f0ad54); }
+        .seminar { background: linear-gradient(120deg, #2779c5, #70b3ed); }
+        .other { background: linear-gradient(120deg, #555, #888); }
+
+        .event-banner h3 {
+            font-size: 19px;
+        }
+
+        .event-banner span {
+            font-size: 32px;
+        }
+
+        .event-info {
+            padding: 22px;
+        }
+
+        .event-date {
+            color: #7046c5;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .event-info p {
+            color: #77758b;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .event-info strong {
+            color: #333149;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+            padding-top: 17px;
+            border-top: 1px solid #eeeef4;
+        }
+
+        .action-button {
+            border: none;
+            border-radius: 7px;
+            padding: 10px 16px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .edit-button {
+            background: #eee9ff;
+            color: #6540b5;
+        }
+
+        .delete-button {
+            background: #fff0f0;
+            color: #d13c49;
+        }
+
+        .delete-form {
+            margin: 0;
+        }
+
+        .success {
+            background: #e8f8ee;
+            color: #207a42;
+            padding: 14px 18px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #c62828;
+            padding: 14px 18px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            text-align: center;
+            color: #77758b;
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 850px) {
+            .event-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .topbar,
+            .heading-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">✦ EventSphere</div>
+
+    <div class="menu-title">ADMIN MENU</div>
+
+    <nav class="menu">
+        <a href="/admin/dashboard">📊 Dashboard</a>
+        <a href="/admin/events" class="active">🎉 Manage Events</a>
+        <a href="/admin/users">👥 Manage Users</a>
+        <a href="/admin/registrations">📝 Registrations</a>
+        <a href="/admin/volunteers">🤝 Volunteers</a>
+        <a href="/admin/attendance">📋 Attendance</a>
+        <a href="/admin/reports">📈 Reports</a>
+    </nav>
+
+    <div class="menu-title">ACCOUNT</div>
+
+    <nav class="menu">
+        <a href="/">🏠 Main Website</a>
+        <a href="/logout">🚪 Logout</a>
+    </nav>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Manage Events</h1>
+            <p>Create and organize all your college events.</p>
+        </div>
+
+        <div class="profile">
+            👤 <span th:text="${session.userName}">Administrator</span>
+        </div>
+    </header>
+
+    <div class="success" th:if="${success}" th:text="${success}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <section class="heading-row">
+        <h2>All College Events</h2>
+
+        <a href="/admin/events/add" class="add-button">
+            + Create New Event
+        </a>
+    </section>
+
+    <div class="event-count">
+        <strong th:text="${#lists.size(events)}">0</strong>
+        Total Events Available
+    </div>
+
+    <section class="event-grid">
+
+        <article class="event-card" th:each="event : ${events}">
+
+            <div class="event-banner other"
+                 th:classappend="${event.categoryId == 1 ? ' technical' :
+                                  event.categoryId == 2 ? ' cultural' :
+                                  event.categoryId == 3 ? ' sports' :
+                                  event.categoryId == 4 ? ' workshop' :
+                                  event.categoryId == 5 ? ' seminar' : ' other'}">
+
+                <h3 th:text="${event.eventName}">Event Name</h3>
+                <span>🎉</span>
+
+            </div>
+
+            <div class="event-info">
+
+                <div class="event-date"
+                     th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy')}">
+                    10 Dec 2026
+                </div>
+
+                <p>
+                    📍 <strong th:text="${event.venue}">Venue</strong>
+                </p>
+
+                <p>
+                    🕒
+                    <strong th:text="${event.startTime}">09:00</strong>
+                    -
+                    <strong th:text="${event.endTime}">16:00</strong>
+                </p>
+
+                <p>
+                    🎟️ Available Seats:
+                    <strong th:text="${event.availableSeats}">100</strong>
+                    /
+                    <strong th:text="${event.totalSeats}">200</strong>
+                </p>
+
+                <p>
+                    Status:
+                    <strong th:text="${event.status}">UPCOMING</strong>
+                </p>
+
+                <div class="event-actions">
+
+                    <a th:href="@{/admin/events/{id}/edit(id=${event.eventId})}"
+                       class="action-button edit-button">
+                        ✏️ Edit
+                    </a>
+
+                    <form class="delete-form"
+                          th:action="@{/admin/events/{id}/delete(id=${event.eventId})}"
+                          method="post"
+                          onsubmit="return confirm('Are you sure you want to delete this event? This action cannot be undone.');">
+
+                        <button type="submit"
+                                class="action-button delete-button">
+                            🗑️ Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </article>
+
+        <div class="empty" th:if="${#lists.isEmpty(events)}">
+            <h3>No Events Found</h3>
+            <p>Create your first college event to get started.</p>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

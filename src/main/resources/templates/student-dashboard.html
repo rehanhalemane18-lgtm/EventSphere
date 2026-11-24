@@ -1,0 +1,611 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | EventSphere</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #252b42;
+        }
+
+        .navbar {
+            background: #25245f;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            font-size: 25px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #5146d8, #8175f5);
+            color: white;
+            padding: 35px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            margin-bottom: 12px;
+            font-size: 30px;
+        }
+
+        .welcome p {
+            line-height: 1.6;
+        }
+
+        .message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .success {
+            background: #d9f7e8;
+            color: #147442;
+        }
+
+        .error {
+            background: #ffe0e0;
+            color: #b42318;
+        }
+
+        .section-heading {
+            margin: 35px 0 20px;
+        }
+
+        .event-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 22px;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 15px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 5px solid #5146d8;
+            transition: transform 0.2s;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .category {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #eeeaff;
+            color: #5146d8;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .event-card h3 {
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #73798d;
+            line-height: 1.5;
+            min-height: 45px;
+            margin-bottom: 18px;
+        }
+
+        .event-details {
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            color: #555d73;
+            font-size: 14px;
+            line-height: 2;
+        }
+
+        .seats {
+            margin-top: 12px;
+            font-weight: bold;
+            color: #168653;
+        }
+
+        .registration-mode {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #555d73;
+        }
+
+        .register-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: #5146d8;
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 18px;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .register-btn:hover {
+            background: #3930ad;
+        }
+
+        .full-label {
+            display: block;
+            margin-top: 18px;
+            padding: 12px;
+            text-align: center;
+            background: #ffe0e0;
+            color: #b42318;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .no-events,
+        .no-registrations {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 12px;
+            color: #73798d;
+        }
+
+        .registration-table-wrapper {
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .registration-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .registration-table th,
+        .registration-table td {
+            padding: 17px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .registration-table th {
+            background: #25245f;
+            color: white;
+        }
+
+        .registration-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-registered {
+            background: #d9f7e8;
+            color: #147442;
+        }
+
+        .status-pending {
+            background: #fff1cc;
+            color: #946200;
+        }
+
+        .status-rejected {
+            background: #ffe0e0;
+            color: #b42318;
+        }
+
+        .status-other {
+            background: #eeeaff;
+            color: #5146d8;
+        }
+
+        .ticket-section {
+            margin-top: 18px;
+            padding: 15px;
+            border: 1px solid #e5e3f7;
+            border-radius: 10px;
+            background: #faf9ff;
+        }
+
+        .ticket-token {
+            overflow-wrap: anywhere;
+            font-size: 12px;
+            color: #5146d8;
+            margin-top: 8px;
+        }
+
+        .qr-code {
+            margin-top: 12px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .ticket-status {
+            font-size: 13px;
+            color: #147442;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #85899b;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .welcome h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <h2>EventSphere</h2>
+    <div>
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/logout}">Logout</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <section class="welcome">
+        <h1>
+            Welcome, <span th:text="${studentName}">Student</span>!
+        </h1>
+        <p>
+            Discover college events, explore new opportunities
+            and participate in campus activities.
+        </p>
+    </section>
+
+    <div class="message success"
+         th:if="${success != null}"
+         th:text="${success}">
+    </div>
+
+    <div class="message error"
+         th:if="${error != null}"
+         th:text="${error}">
+    </div>
+
+    <!-- MY REGISTRATIONS -->
+
+    <h2 class="section-heading">My Registrations</h2>
+
+    <div class="registration-table-wrapper"
+         th:if="${not #lists.isEmpty(myRegistrations)}">
+
+        <table class="registration-table">
+            <thead>
+                <tr>
+                    <th>Event Name</th>
+                    <th>Event Date</th>
+                    <th>Venue</th>
+                    <th>Registration Date</th>
+                    <th>Status</th>
+                    <th>Ticket</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="registration : ${myRegistrations}">
+
+                    <td th:text="${registration.event.eventName}">
+                        Event Name
+                    </td>
+
+                    <td th:text="${registration.event.eventDate}">
+                        Event Date
+                    </td>
+
+                    <td th:text="${registration.event.venue}">
+                        Venue
+                    </td>
+
+                    <td th:text="${registration.registrationDate}">
+                        Registration Date
+                    </td>
+
+                    <td>
+                        <span class="status"
+                              th:classappend="${registration.status == 'REGISTERED'
+                                  ? ' status-registered'
+                                  : (registration.status == 'PENDING'
+                                  ? ' status-pending'
+                                  : (registration.status == 'REJECTED'
+                                  ? ' status-rejected'
+                                  : ' status-other'))}"
+                              th:text="${registration.status}">
+                            Status
+                        </span>
+                    </td>
+
+                    <td>
+                        <span th:if="${registration.status != 'REGISTERED'}">
+                            Available after approval
+                        </span>
+
+                        <span th:if="${registration.status == 'REGISTERED'
+                            and ticketsByRegistrationId[registration.registrationId] != null}"
+                            class="ticket-status">
+                            Ticket Issued
+                        </span>
+                    </td>
+
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="no-registrations"
+         th:if="${#lists.isEmpty(myRegistrations)}">
+        <h3>No Registrations Yet</h3>
+        <p>You haven't registered for any events. Explore events below!</p>
+    </div>
+
+    <!-- MY TICKETS -->
+
+    <h2 class="section-heading">My Event Tickets</h2>
+
+    <div class="event-grid"
+         th:if="${not #maps.isEmpty(ticketsByRegistrationId)}">
+
+        <article class="event-card"
+                 th:each="registration : ${myRegistrations}"
+                 th:if="${registration.status == 'REGISTERED'
+                    and ticketsByRegistrationId[registration.registrationId] != null}">
+
+            <span class="category">CONFIRMED TICKET</span>
+
+            <h3 th:text="${registration.event.eventName}">
+                Event Name
+            </h3>
+
+            <p class="event-details">
+                📅 <span th:text="${registration.event.eventDate}"></span>
+                <br>
+                📍 <span th:text="${registration.event.venue}"></span>
+            </p>
+
+            <div class="ticket-section">
+
+                <strong>Ticket QR Code</strong>
+
+                <div class="qr-code"
+                     th:attr="data-token=${ticketsByRegistrationId[registration.registrationId].ticketToken}">
+                </div>
+
+                <p class="ticket-token">
+                    Ticket ID:
+                    <span th:text="${ticketsByRegistrationId[registration.registrationId].ticketToken}">
+                    </span>
+                </p>
+
+                <p class="ticket-status"
+                   th:text="${ticketsByRegistrationId[registration.registrationId].ticketStatus}">
+                    ACTIVE
+                </p>
+
+            </div>
+        </article>
+    </div>
+
+    <!-- MY ATTENDANCE -->
+
+    <h2 class="section-heading">My Attendance</h2>
+
+    <div class="registration-table-wrapper"
+         th:if="${not #lists.isEmpty(studentAttendance)}">
+
+        <table class="registration-table">
+            <thead>
+                <tr>
+                    <th>Event Name</th>
+                    <th>Event Date</th>
+                    <th>Attendance Status</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="attendance : ${studentAttendance}">
+
+                    <td th:text="${attendance.registration.event.eventName}">
+                        Event Name
+                    </td>
+
+                    <td th:text="${attendance.registration.event.eventDate}">
+                        Event Date
+                    </td>
+
+                    <td>
+                        <span class="status"
+                              th:classappend="${attendance.attendanceStatus == 'PRESENT'
+                                  ? ' status-registered'
+                                  : ' status-rejected'}"
+                              th:text="${attendance.attendanceStatus}">
+                            Status
+                        </span>
+                    </td>
+
+                    <td th:text="${attendance.markedAt}">
+                        Last Updated
+                    </td>
+
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="no-registrations"
+         th:if="${#lists.isEmpty(studentAttendance)}">
+        <h3>No Attendance Records Yet</h3>
+        <p>Your attendance will appear here when the admin marks it.</p>
+    </div>
+
+    <!-- EXPLORE UPCOMING EVENTS -->
+
+    <h2 class="section-heading">Explore Upcoming Events</h2>
+
+    <div class="event-grid"
+         th:if="${not #lists.isEmpty(events)}">
+
+        <article class="event-card"
+                 th:each="event : ${events}">
+
+            <span class="category"
+                  th:text="${event.categoryId == 1 ? 'Technical' :
+                  (event.categoryId == 2 ? 'Cultural' :
+                  (event.categoryId == 3 ? 'Sports' :
+                  (event.categoryId == 4 ? 'Workshop' : 'Seminar')))}">
+                Category
+            </span>
+
+            <h3 th:text="${event.eventName}">Event Name</h3>
+
+            <p class="description"
+               th:text="${event.description != null && !event.description.isEmpty()
+               ? event.description : 'Join us and be part of this exciting college event.'}">
+                Event description
+            </p>
+
+            <div class="event-details">
+                <p>
+                    📅 <strong>Date:</strong>
+                    <span th:text="${event.eventDate}"></span>
+                </p>
+
+                <p>
+                    🕒 <strong>Time:</strong>
+                    <span th:text="${event.startTime}"></span>
+                    -
+                    <span th:text="${event.endTime}"></span>
+                </p>
+
+                <p>
+                    📍 <strong>Venue:</strong>
+                    <span th:text="${event.venue}"></span>
+                </p>
+            </div>
+
+            <p class="seats">
+                Available Seats:
+                <span th:text="${event.availableSeats}"></span>
+            </p>
+
+            <p class="registration-mode">
+                Registration:
+                <strong th:text="${event.registrationMode == 'OPEN'
+                    ? 'Instant Confirmation'
+                    : 'Admin Approval Required'}">
+                </strong>
+            </p>
+
+            <form th:if="${event.availableSeats != null && event.availableSeats > 0}"
+                  th:action="@{/student/register/{eventId}(eventId=${event.eventId})}"
+                  method="post">
+
+                <button type="submit" class="register-btn">
+                    Register Now
+                </button>
+            </form>
+
+            <span class="full-label"
+                  th:if="${event.availableSeats == null || event.availableSeats <= 0}">
+                Seats Full
+            </span>
+
+        </article>
+    </div>
+
+    <div class="no-events"
+         th:if="${#lists.isEmpty(events)}">
+        <h3>No Events Available</h3>
+        <p>Please check again later for upcoming college events.</p>
+    </div>
+
+</main>
+
+<footer>
+    © 2026 EventSphere — College Event Management System
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        document.querySelectorAll(".qr-code").forEach(function (element) {
+
+            const token = element.getAttribute("data-token");
+
+            if (token && typeof QRCode !== "undefined") {
+                new QRCode(element, {
+                    text: token,
+                    width: 160,
+                    height: 160,
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+
+        });
+
+    });
+</script>
+
+</body>
+</html>
