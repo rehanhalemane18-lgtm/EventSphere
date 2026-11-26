@@ -344,15 +344,15 @@
             <tbody>
                 <tr th:each="registration : ${myRegistrations}">
 
-                    <td th:text="${registration.event.eventName}">
+                    <td th:text="${registration.event != null ? registration.event.eventName : 'Event unavailable'}">
                         Event Name
                     </td>
 
-                    <td th:text="${registration.event.eventDate}">
+                    <td th:text="${registration.event != null ? registration.event.eventDate : 'N/A'}">
                         Event Date
                     </td>
 
-                    <td th:text="${registration.event.venue}">
+                    <td th:text="${registration.event != null ? registration.event.venue : 'N/A'}">
                         Venue
                     </td>
 
@@ -380,10 +380,18 @@
                         </span>
 
                         <span th:if="${registration.status == 'REGISTERED'
+                            and registration.event != null
                             and ticketsByRegistrationId[registration.registrationId] != null}"
                             class="ticket-status">
                             Ticket Issued
                         </span>
+
+                        <span th:if="${registration.status == 'REGISTERED'
+                            and registration.event != null
+                            and ticketsByRegistrationId[registration.registrationId] == null}">
+                            Ticket not issued yet
+                        </span>
+
                     </td>
 
                 </tr>
@@ -406,7 +414,8 @@
 
         <article class="event-card"
                  th:each="registration : ${myRegistrations}"
-                 th:if="${registration.status == 'REGISTERED'
+                 th:if="${registration.event != null
+                    and registration.status == 'REGISTERED'
                     and ticketsByRegistrationId[registration.registrationId] != null}">
 
             <span class="category">CONFIRMED TICKET</span>
@@ -444,6 +453,12 @@
         </article>
     </div>
 
+    <div class="no-registrations"
+         th:if="${#maps.isEmpty(ticketsByRegistrationId)}">
+        <h3>No Tickets Available</h3>
+        <p>Your confirmed event tickets will appear here.</p>
+    </div>
+
     <!-- MY ATTENDANCE -->
 
     <h2 class="section-heading">My Attendance</h2>
@@ -464,11 +479,17 @@
             <tbody>
                 <tr th:each="attendance : ${studentAttendance}">
 
-                    <td th:text="${attendance.registration.event.eventName}">
+                    <td th:text="${attendance.registration != null
+                        and attendance.registration.event != null
+                        ? attendance.registration.event.eventName
+                        : 'Event unavailable'}">
                         Event Name
                     </td>
 
-                    <td th:text="${attendance.registration.event.eventDate}">
+                    <td th:text="${attendance.registration != null
+                        and attendance.registration.event != null
+                        ? attendance.registration.event.eventDate
+                        : 'N/A'}">
                         Event Date
                     </td>
 
