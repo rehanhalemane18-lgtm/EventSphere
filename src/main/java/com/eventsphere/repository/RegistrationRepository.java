@@ -2,8 +2,10 @@
 package com.eventsphere.eventsphere.repository;
 
 import com.eventsphere.eventsphere.model.Registration;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -17,6 +19,8 @@ public interface RegistrationRepository
             Integer eventId
     );
 
+    // Load user and event together for the student dashboard.
+    @EntityGraph(attributePaths = {"user", "event"})
     List<Registration> findByUserUserId(Integer userId);
 
     List<Registration> findByEventEventId(Integer eventId);
