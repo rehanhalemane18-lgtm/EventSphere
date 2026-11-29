@@ -1,4 +1,3 @@
-
 package com.eventsphere.eventsphere.repository;
 
 import com.eventsphere.eventsphere.model.Attendance;
@@ -27,5 +26,16 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Integer>
     """)
     List<Attendance> findAttendanceWithStudentsByEvent(
             @Param("eventId") Integer eventId
+    );
+
+    @Query("""
+        SELECT a FROM Attendance a
+        JOIN FETCH a.registration r
+        JOIN FETCH r.event
+        WHERE r.user.userId = :userId
+        ORDER BY a.markedAt DESC
+    """)
+    List<Attendance> findStudentAttendanceWithDetails(
+            @Param("userId") Integer userId
     );
 }

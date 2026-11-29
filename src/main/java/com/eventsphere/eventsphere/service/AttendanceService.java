@@ -1,4 +1,3 @@
-
 package com.eventsphere.eventsphere.service;
 
 import com.eventsphere.eventsphere.model.Attendance;
@@ -61,7 +60,9 @@ public class AttendanceService {
 
     @Transactional(readOnly = true)
     public List<Attendance> getStudentAttendance(Integer userId) {
-        return attendanceRepository.findByRegistrationUserUserId(userId);
+
+        return attendanceRepository
+                .findStudentAttendanceWithDetails(userId);
     }
 
     @Transactional

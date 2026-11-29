@@ -1,4 +1,3 @@
-
 package com.eventsphere.eventsphere.repository;
 
 import com.eventsphere.eventsphere.model.Registration;
@@ -19,7 +18,6 @@ public interface RegistrationRepository
             Integer eventId
     );
 
-    // Load user and event together for the student dashboard.
     @EntityGraph(attributePaths = {"user", "event"})
     List<Registration> findByUserUserId(Integer userId);
 
